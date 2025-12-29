@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tic Tac Toe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      font-family: Arial, sans-serif;
+      color: #e5e7eb;
+    }
+    .app {
+      width: min(400px, 92vw);
+      background: #111827;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .header {
+      display: flex; justify-content: space-between; margin-bottom: 14px;
+    }
+    .title { font-weight: bold; font-size: 1.2rem; }
+    .btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-top: 16px;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      display: grid; place-items: center;
+      background: #1f2937;
+      border-radius: 8px;
+      font-size: 2rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #e5e7eb;
+    }
+    .cell.winning { background: #22c55e; }
+    .status { margin-top: 12px; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">Tic Tac Toe</div>
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="status" id="status">X to move</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const gridEl = document.getElementById('grid');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let board = Array(9).fill(null);
+    let current = 'X';
+    let playing = true;
+    let winningLine = null;
+
+    function renderBoard() {
+      gridEl.innerHTML = '';
+      board.forEach((val, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (winningLine && winningLine.includes(idx)) cell.classList.add('winning');
+        cell.textContent = val || '';
+        cell.addEventListener('click', () => onCellClick(idx));
+        gridEl.appendChild(cell);
+      });
+      updateStatus();
+    }
+
+    function updateStatus() {
+      if (!playing) {
+        const win = checkWinner(board);
+        statusEl.textContent = win ? win.winner + ' wins!' : 'Draw';
+      } else {
+        statusEl.textContent = current + ' to move';
+      }
+    }
+
+    function resetBoard() {
+      board = Array(9).fill(null);
+      current = 'X';
+      playing = true;
+      winningLine = null;
+      renderBoard();
+    }
+
+    const lines = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function checkWinner(b) {
+      for (const line of lines) {
+        const [a,b1,c] = line;
+        if (b[a] && b[a] === b[b1] && b[a] === b[c]) {
+          return { winner: b[a], line };
+        }
+      }
+      return null;
+    }
+
+    function isFull(b) { return b.every(x => x !== null); }
+
+    function onCellClick(idx) {
+      if (!playing || board[idx] !== null) return;
+      board[idx] = current;
+      const win = checkWinner(board);
+      if (win) { playing=false; winningLine=win.line; }
+      else if (isFull(board)) { playing=false; }
+      else { current = current === 'X' ? 'O' : 'X'; }
+      renderBoard();
+    }
+
+    resetBtn.addEventListener('click', resetBoard);
+
+    // Initial render
+    renderBoard();
+  </script>
+</body>
+</html>
